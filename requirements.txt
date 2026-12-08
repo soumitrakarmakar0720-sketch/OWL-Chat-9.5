@@ -1,0 +1,8 @@
+Flask>=3.1,<4
+Flask-SQLAlchemy>=3.1,<4
+psycopg[binary]>=3.2.3,<4
+gunicorn>=23,<24
+
+Pillow>=11,<13
+
+flask-sock>=0.7,<1

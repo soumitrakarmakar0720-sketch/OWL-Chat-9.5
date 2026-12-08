@@ -1,0 +1,9 @@
+(()=>{
+let ctx,enabled=true,opening=true,ring=null,lastTap=0;
+try{enabled=localStorage.getItem('owl-sound')!=='off'}catch{}
+const notes={startup:[[523,0,.12],[659,.085,.14],[784,.17,.23]],tap:[[680,0,.045]],send:[[520,0,.065],[760,.055,.09]],receive:[[740,0,.09],[590,.09,.13]],end:[[520,0,.1],[330,.1,.15]],ring:[[660,0,.2],[880,.24,.23]]};
+function play(kind){if(!enabled||!ctx||ctx.state!=='running')return;for(const [hz,delay,duration] of notes[kind]||[]){let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(kind==='tap'?.035:.085,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.01)}}
+async function unlock(){if(!enabled)return;try{ctx ||= new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();if(opening&&ctx.state==='running'){opening=false;play('startup')}}catch{}}
+window.owlSound={play,ring(){this.stop();play('ring');ring=setInterval(()=>play('ring'),2400)},stop(){clearInterval(ring);ring=null},toggle(){enabled=!enabled;try{localStorage.setItem('owl-sound',enabled?'on':'off')}catch{}if(enabled){unlock().then(()=>play('tap'))}else this.stop();this.label()},label(){let b=document.getElementById('owlSoundToggle');if(b){b.textContent='Interface sounds · '+(enabled?'On':'Off');b.setAttribute('aria-pressed',String(enabled))}}};
+window.addEventListener('pointerdown',unlock,{capture:true});window.addEventListener('keydown',unlock,{capture:true});document.addEventListener('click',e=>{if(e.target.closest('button,a,[role=button],input[type=checkbox],select')&&Date.now()-lastTap>65){lastTap=Date.now();play('tap')}},true);document.addEventListener('DOMContentLoaded',()=>{window.owlSound.label();unlock()});
+})();
